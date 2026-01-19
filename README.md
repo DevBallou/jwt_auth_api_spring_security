@@ -57,9 +57,9 @@ src/main/java/org.example.jwtauthapi/
 
 ## 🔑 Principe de fonctionnement
 
-Le système repose sur une authentification JWT stateless, ce qui signifie :
+Le système repose sur une **authentification JWT stateless**, ce qui signifie :
 - Aucune session n’est stockée côté serveur
-- Chaque requête protégée doit inclure un JWT valide
+- Chaque requête protégée doit inclure un **JWT valide**
 - Spring Security vérifie le token à chaque requête
 
 ---
@@ -68,18 +68,18 @@ Le système repose sur une authentification JWT stateless, ce qui signifie :
 
 ### 1️⃣ Inscription (Signup)
 
-- Endpoint : POST /auth/signup
+- Endpoint : ```POST /auth/signup```
 - Création d’un nouvel utilisateur
-- Le mot de passe est haché avec BCrypt
+- Le mot de passe est **haché avec BCrypt**
 - Les données sont enregistrées en base de données
 
 ---
 
 ### 2️⃣ Authentification (Login)
 
-- Endpoint : POST /auth/login
-- Vérification des identifiants via AuthenticationManager
-- Génération d’un JWT signé
+- Endpoint : ```POST /auth/login```
+- Vérification des identifiants via ```AuthenticationManager```
+- Génération d’un **JWT signé**
 - Retour du token et de sa durée d’expiration
 
 ```text
@@ -99,20 +99,20 @@ Le système repose sur une authentification JWT stateless, ce qui signifie :
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-- Le filtre JwtAuthenticationFilter :
+- Le filtre ```JwtAuthenticationFilter``` :
   - Intercepte la requête
   - Extrait et valide le JWT
-  - Injecte l’authentification dans le SecurityContext
+  - Injecte l’authentification dans le ```SecurityContext```
 
 ---
 
 ### 🔐 Sécurité
 
-- SessionCreationPolicy.STATELESS
+- ```SessionCreationPolicy.STATELESS```
 - Protection des endpoints avec Spring Security
 - Endpoints publics :
-  - /auth/**
-  - /h2-console/**
+  - ```/auth/**```
+  - ```/h2-console/**```
 - Tous les autres endpoints nécessitent une authentification
 
 ---
@@ -148,25 +148,17 @@ Service responsable de :
 
 ### 👤 CustomUser
 
-Implémentation de UserDetails qui :
-- Adapte l’entité Customer à Spring Security
-- Fournit les informations d’authentification
-
----
-
-👤 CustomUser
-
-Implémentation de UserDetails qui :
-- Adapte l’entité Customer à Spring Security
+Implémentation de ```UserDetails``` qui :
+- Adapte l’entité ```Customer``` à Spring Security
 - Fournit les informations d’authentification
 
 ---
 
 ### ✅ Avantages de cette approche
 
-- Authentification scalable
-- Architecture stateless
-- Compatible avec les architectures microservices
+- Authentification **scalable**
+- Architecture **stateless**
+- Compatible avec les architectures **microservices**
 - Sécurité renforcée avec JWT + Spring Security
 - Facile à étendre (roles, refresh tokens, OAuth2)👥
 
@@ -179,3 +171,21 @@ Implémentation de UserDetails qui :
 - Blacklist des tokens
 - Tests unitaires et d’intégration
 - OAuth2 / OpenID Connect
+
+---
+
+### ▶️ Lancer le projet
+
+
+```text
+mvn clean install
+mvn spring-boot:run
+```
+
+---
+
+### 👤 Auteur
+
+**Hicham BAÂLLOU**
+
+📫 GitHub : ``` @DevBallou ```
