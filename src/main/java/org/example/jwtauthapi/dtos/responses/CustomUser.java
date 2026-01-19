@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @ToString
-public class CustomUser  implements UserDetails {
+public class CustomUser implements UserDetails {
     private Customer customer;
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
