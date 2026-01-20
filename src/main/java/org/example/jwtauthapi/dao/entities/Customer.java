@@ -1,5 +1,6 @@
 package org.example.jwtauthapi.dao.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -16,6 +17,7 @@ public class Customer {
     private String fullName;
     @Column(unique = true, length = 100, nullable = false)
     private String email;
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
     @CreationTimestamp
