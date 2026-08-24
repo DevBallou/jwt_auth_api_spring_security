@@ -1,7 +1,8 @@
 package org.example.jwtauthapi.configs;
 
+import org.example.jwtauthapi.dao.entities.Customer;
 import org.example.jwtauthapi.dao.repositories.CustomerRepository;
-import org.example.jwtauthapi.dtos.responses.CustomUser;
+import org.example.jwtauthapi.security.CustomUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,10 +25,10 @@ public class ApplicationConfiguration {
 
     @Bean
     UserDetailsService userDetailsService() {
-        return   username ->  CustomUser.builder()
-                .customer(userRepository.findByEmail(username)
-                        .orElseThrow(() -> new UsernameNotFoundException("User not found")))
-                .build() ;
+        return username -> userRepository.findByEmail(username)
+                .map(CustomUserDetails::new)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User with email '" + username + "' not found"));
     }
     @Bean
     BCryptPasswordEncoder passwordEncoder() {

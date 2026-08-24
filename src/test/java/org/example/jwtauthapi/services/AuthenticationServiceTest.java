@@ -3,7 +3,7 @@ package org.example.jwtauthapi.services;
 import org.example.jwtauthapi.dao.entities.Customer;
 import org.example.jwtauthapi.dao.repositories.CustomerRepository;
 import org.example.jwtauthapi.dtos.RegisterUserDto;
-import org.example.jwtauthapi.dtos.responses.CustomUser;
+import org.example.jwtauthapi.dtos.responses.CustomerResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -52,11 +52,11 @@ public class AuthenticationServiceTest {
                 .thenReturn(savedCustomer);
 
         // WHEN
-        CustomUser result = authenticationService.signup(dto);
+        CustomerResponse result = authenticationService.signup(dto);
 
         // THEN
         assertNotNull(result);
-        assertEquals("test@test.com", result.getCustomer().getEmail());
+        assertEquals("test@test.com", result);
 
         verify(passwordEncoder).encode("password");
         verify(customerRepository).save(any(Customer.class));

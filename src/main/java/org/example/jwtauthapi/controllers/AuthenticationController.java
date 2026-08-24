@@ -1,11 +1,16 @@
 package org.example.jwtauthapi.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.example.jwtauthapi.common.dto.ApiResponse;
 import org.example.jwtauthapi.dtos.LoginUserDto;
 import org.example.jwtauthapi.dtos.RegisterUserDto;
-import org.example.jwtauthapi.dtos.responses.CustomUser;
+import org.example.jwtauthapi.dtos.responses.CustomerResponse;
 import org.example.jwtauthapi.dtos.responses.LoginResponse;
+import org.example.jwtauthapi.security.CustomUserDetails;
 import org.example.jwtauthapi.services.AuthenticationService;
 import org.example.jwtauthapi.services.JwtService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,16 +29,20 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<CustomUser> register(@RequestBody RegisterUserDto registerUserDto) {
-        CustomUser registeredUser = authenticationService.signup(registerUserDto);
-        return ResponseEntity.ok(registeredUser);
+    @Operation(summary = "Register a new user", description = "Creates a new user account with default role USER.")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "User registered successfully"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input or email already exists")
+    })
+    public ResponseEntity<ApiResponse<CustomerResponse>> register(@RequestBody RegisterUserDto registerUserDto) {
+        CustomerResponse response = authenticationService.signup(registerUserDto);
+        return ResponseEntity.ok(ApiResponse.success(response, "User registered successfully"));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> authenticate(@RequestBody LoginUserDto loginUserDto) {
-        CustomUser authenticatedUser = authenticationService.authenticate(loginUserDto);
-        String jwtToken = jwtService.generateToken(authenticatedUser);
-        LoginResponse loginResponse = LoginResponse.builder().token(jwtToken).expiresIn(jwtService.getExpirationTime()).build();
-        return ResponseEntity.ok(loginResponse);
+    public ResponseEntity<ApiResponse<CustomerResponse>> authenticate(@RequestBody LoginUserDto loginUserDto) {
+        CustomerResponse response = authenticationService.authenticate(loginUserDto);
+
+        return ResponseEntity.ok(ApiResponse.success(response, "Login successful"));
     }
 }
