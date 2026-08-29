@@ -1,8 +1,7 @@
 package org.example.jwtauthapi.security;
 
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.example.jwtauthapi.dao.entities.Customer;
+import org.example.jwtauthapi.dao.entities.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,22 +9,23 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public class CustomUserDetails implements UserDetails {
+public class UserDetailsImpl implements UserDetails {
 
-    private final Customer customer;
+    private final User user;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<GrantedAuthority> authorities = new ArrayList<>();
 
         // Add Role authotrity
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + customer.getRole().name()));
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 
         // Add Permission authorities
-        authorities.addAll(customer.getRole().getPermissions().stream()
+        authorities.addAll(user.getRole().getPermissions().stream()
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList()));
 
@@ -34,20 +34,20 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public String getPassword() {
-        return customer.getPassword();
+        return user.getPassword();
     }
 
     @Override
     public String getUsername() {
-        return customer.getEmail();
+        return user.getEmail();
     }
 
-    public Integer getId() {
-        return customer.getId();
+    public UUID getId() {
+        return user.getId();
     }
 
     public String getFullName() {
-        return customer.getFullName();
+        return user.getFullName();
     }
 
     @Override
@@ -70,7 +70,7 @@ public class CustomUserDetails implements UserDetails {
         return true;
     }
 
-    public Customer getCustomer() {
-        return customer;
+    public User getUser() {
+        return user;
     }
 }

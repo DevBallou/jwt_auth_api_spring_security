@@ -1,17 +1,19 @@
 package org.example.jwtauthapi.services;
 
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.jwtauthapi.common.exception.RegistrationExceptions;
-import org.example.jwtauthapi.dao.entities.Customer;
+import org.example.jwtauthapi.common.exception.TokenException;
+import org.example.jwtauthapi.dao.entities.User;
 import org.example.jwtauthapi.dao.entities.Role;
-import org.example.jwtauthapi.dao.repositories.CustomerRepository;
+import org.example.jwtauthapi.dao.repositories.UserRepository;
 import org.example.jwtauthapi.dtos.LoginUserDto;
 import org.example.jwtauthapi.dtos.RegisterUserDto;
-import org.example.jwtauthapi.dtos.responses.CustomerResponse;
-import org.example.jwtauthapi.mappers.CustomerMapper;
-import org.example.jwtauthapi.security.CustomUserDetails;
-import org.example.jwtauthapi.security.CustomUserDetailsService;
+import org.example.jwtauthapi.dtos.requests.RefreshRequest;
+import org.example.jwtauthapi.dtos.responses.AuthResponse;
+import org.example.jwtauthapi.dtos.responses.UserResponse;
+import org.example.jwtauthapi.security.UserDetailsServiceImpl;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,19 +24,19 @@ import org.springframework.stereotype.Service;
 
 @Service @RequiredArgsConstructor @Slf4j
 public class AuthenticationService {
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final CustomUserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
     private final AuthenticationManager authenticationManager;
 
-    public CustomerResponse signup(RegisterUserDto input) {
+    public AuthResponse signup(RegisterUserDto input) {
         log.info("Registering user: {}", input.getEmail());
 
         //Checking existing email
         String email = input.getEmail().toLowerCase().strip();
 
-        if (customerRepository.existsByEmail(email)){
+        if (userRepository.existsByEmail(email)){
             log.debug("Registration Rejected, Email already Exists: {}", email);
             throw new RegistrationExceptions("Email already Exists: "+email);
         }
@@ -45,22 +47,22 @@ public class AuthenticationService {
             throw new RegistrationExceptions("Registration Passwords and Password Confirmation doesn't match for: " +email);
         }
 
-        Customer user = Customer.builder()
+        User user = User.builder()
                 .email(input.getEmail())
                 .fullName(input.getFullName())
                 .password(passwordEncoder.encode(input.getPassword()))
                 .phone(input.getPhone())
-                .role(Role.CUSTOMER)
+                .role(Role.User)
                 .build();
 
-        customerRepository.save(user);
+        userRepository.save(user);
         log.info("New User registered: id:{}, email:{}", user.getId(), email);
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(email);
         return issueTokens(userDetails);
     }
 
-    public CustomerResponse authenticate(LoginUserDto input) {
+    public AuthResponse authenticate(LoginUserDto input) {
         log.info("Logging in user: {}", input.getEmail());
         String email = input.getEmail().toLowerCase().strip();
 
@@ -78,12 +80,32 @@ public class AuthenticationService {
         }
 
         UserDetails userDetails =  userDetailsService.loadUserByUsername(email);
+        log.info("User logged in: {}", email);
         return issueTokens(userDetails);
     }
 
-    private CustomerResponse issueTokens(UserDetails userDetails){
+    public AuthResponse refresh(RefreshRequest request) {
+        String refreshToken = request.getRefreshToken();
+        String email;
+        try {
+            email = jwtService.extractUsername(refreshToken);
+        } catch (JwtException ex) {
+            throw new TokenException("Refresh Token is Invalid or Expired!", ex);
+        }
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
+        if (!jwtService.isTokenValid(refreshToken, userDetails)) {
+            throw new TokenException("Refresh Token is Invalid or Expired!");
+        }
+
+        log.debug("Token Refreshed for: {}", email);
+        return issueTokens(userDetails);
+    }
+
+    private AuthResponse issueTokens(UserDetails userDetails){
         String accessToken = jwtService.generateAccessToken(userDetails);
         String refreshToken = jwtService.generateRefreshToken(userDetails);
-        return CustomerResponse.bearer(accessToken, refreshToken, jwtService.getJwtExpiration());
+        return AuthResponse.bearer(accessToken, refreshToken, jwtService.getJwtExpiration());
     }
 }

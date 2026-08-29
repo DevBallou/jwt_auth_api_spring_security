@@ -35,9 +35,9 @@ src/main/java/org.example.jwtauthapi/
 │
 ├── dao/
 │   ├── entities/
-│   │   └── Customer
+│   │   └── User
 │   └── repositories/
-│       └── CustomerRepository
+│       └── UserRepository
 │
 ├── dtos/
 │   ├── responses/
@@ -156,7 +156,7 @@ Service responsable de :
 
 Implémentation de `UserDetails` qui :
 
-- Adapte l’entité `Customer` à Spring Security
+- Adapte l’entité `User` à Spring Security
 - Fournit les informations d’authentification
 
 ---

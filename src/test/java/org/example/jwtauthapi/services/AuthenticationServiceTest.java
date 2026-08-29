@@ -1,9 +1,10 @@
 package org.example.jwtauthapi.services;
 
-import org.example.jwtauthapi.dao.entities.Customer;
-import org.example.jwtauthapi.dao.repositories.CustomerRepository;
+import org.example.jwtauthapi.dao.entities.User;
+import org.example.jwtauthapi.dao.repositories.UserRepository;
 import org.example.jwtauthapi.dtos.RegisterUserDto;
-import org.example.jwtauthapi.dtos.responses.CustomerResponse;
+import org.example.jwtauthapi.dtos.responses.AuthResponse;
+import org.example.jwtauthapi.dtos.responses.UserResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,6 +12,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -19,7 +23,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class AuthenticationServiceTest {
     @Mock
-    private CustomerRepository customerRepository;
+    private UserRepository userRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -31,15 +35,17 @@ public class AuthenticationServiceTest {
     private AuthenticationService authenticationService;
 
     @Test
-    void signup_shouldCreateCustomerAndReturnCustomUser() {
+    void signup_shouldCreateUserAndReturnUserResponse() {
         // GIVEN
         RegisterUserDto dto = new RegisterUserDto();
         dto.setEmail("test@test.com");
         dto.setPassword("password");
         dto.setFullName("Test User");
 
-        Customer savedCustomer = Customer.builder()
-                .id(1)
+        UUID UserId = UUID.randomUUID();
+
+        User savedUser = User.builder()
+                .id(UserId)
                 .email(dto.getEmail())
                 .password("encodedPassword")
                 .fullName(dto.getFullName())
@@ -48,17 +54,20 @@ public class AuthenticationServiceTest {
         when(passwordEncoder.encode(dto.getPassword()))
                 .thenReturn("encodedPassword");
 
-        when(customerRepository.save(any(Customer.class)))
-                .thenReturn(savedCustomer);
+        when(userRepository.save(any(User.class)))
+                .thenReturn(savedUser);
 
         // WHEN
-        CustomerResponse result = authenticationService.signup(dto);
+        AuthResponse result = authenticationService.signup(dto);
 
         // THEN
         assertNotNull(result);
-        assertEquals("test@test.com", result);
+        assertNotNull(result.accessToken());
+        assertNotNull(result.refreshToken());
+        assertEquals("Bearer", result.tokenType());
+        assertTrue(result.expiresIn() > 0);
 
         verify(passwordEncoder).encode("password");
-        verify(customerRepository).save(any(Customer.class));
+        verify(userRepository).save(any(User.class));
     }
 }

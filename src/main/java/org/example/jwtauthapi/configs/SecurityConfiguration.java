@@ -38,9 +38,9 @@ public class SecurityConfiguration {
                                 .requestMatchers(AUTH_WHITELIST).permitAll() // libre : login, signup
                                 .anyRequest().authenticated() // tout le reste nécessite auth
                 )
-//                .headers(httpSecurityHeadersConfigurer -> {
-//                    httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable);
-//                })
+                .headers(httpSecurityHeadersConfigurer -> {
+                    httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable);
+                })
                 .sessionManagement(sessionManagement ->
                         sessionManagement
                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // JWT => stateless

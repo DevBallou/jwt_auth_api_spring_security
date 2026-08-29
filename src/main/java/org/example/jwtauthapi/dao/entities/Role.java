@@ -26,7 +26,7 @@ public enum Role {
             PermissionConstants.USER_VIEW_SELF,
             PermissionConstants.PAYMENT_VIEW
     )),
-    CUSTOMER(Arrays.asList(
+    User(Arrays.asList(
             PermissionConstants.PARKING_VIEW,
             PermissionConstants.BOOKING_VIEW_SELF, PermissionConstants.BOOKING_CREATE, PermissionConstants.BOOKING_CANCEL,
             PermissionConstants.USER_VIEW_SELF,

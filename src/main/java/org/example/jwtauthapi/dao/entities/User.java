@@ -2,27 +2,32 @@ package org.example.jwtauthapi.dao.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.UUID;
 
 @Entity
-@Table(name = "customers", indexes = {
-        @Index(name = "idx_customer_email", columnList = "email", unique = true),
-        @Index(name = "idx_customer_role", columnList = "role")
+@Table(name = "users", indexes = {
+        @Index(name = "idx_user_email", columnList = "email", unique = true),
+        @Index(name = "idx_user_role", columnList = "role")
 })
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder @ToString
-public class Customer {
+public class User {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
+    @NotBlank
+    @Email
     @Column(unique = true, length = 100, nullable = false)
     private String email;
 

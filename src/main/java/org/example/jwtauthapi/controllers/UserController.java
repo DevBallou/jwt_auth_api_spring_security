@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.jwtauthapi.common.dto.ApiResponse;
-import org.example.jwtauthapi.dtos.responses.CustomerResponse;
+import org.example.jwtauthapi.dtos.responses.AuthResponse;
 import org.example.jwtauthapi.dtos.responses.UserResponse;
-import org.example.jwtauthapi.security.CustomUserDetails;
+import org.example.jwtauthapi.security.UserDetailsImpl;
 import org.example.jwtauthapi.security.PermissionConstants;
 import org.example.jwtauthapi.services.UserService;
 import org.springframework.http.ResponseEntity;
@@ -39,8 +39,8 @@ public class UserController {
     @GetMapping("/me")
     @PreAuthorize("hasAuthority('" + PermissionConstants.USER_VIEW_SELF + "')")
     @Operation(summary = "Get current user profile", description = "Retrieves the authenticated user's own profile.")
-    public ResponseEntity<ApiResponse<UserResponse>> authenticatedUser(@AuthenticationPrincipal CustomUserDetails currentUser) {
-        UserResponse response = userService.findById(currentUser.getCustomer().getId());
+    public ResponseEntity<ApiResponse<UserResponse>> authenticatedUser(@AuthenticationPrincipal UserDetailsImpl currentUser) {
+        UserResponse response = userService.findById(currentUser.getUser().getId());
 
         return ResponseEntity.ok(ApiResponse.success(response, "User profile retrieved successfully"));
     }
@@ -48,7 +48,7 @@ public class UserController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('" + PermissionConstants.USER_VIEW_ALL + "')")
     @Operation(summary = "Get user by ID", description = "Retrieves a specific user's profile. Only accessible by ADMIN/MANAGER.")
-    public ResponseEntity<ApiResponse<UserResponse>> findById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<UserResponse>> findById(@PathVariable UUID id) {
         UserResponse response = userService.findById(id);
         return ResponseEntity.ok(ApiResponse.success(response, "User retrieved successfully"));
     }

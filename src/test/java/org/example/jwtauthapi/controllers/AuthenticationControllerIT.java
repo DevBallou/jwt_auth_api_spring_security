@@ -2,8 +2,8 @@ package org.example.jwtauthapi.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
-import org.example.jwtauthapi.dao.entities.Customer;
-import org.example.jwtauthapi.dao.repositories.CustomerRepository;
+import org.example.jwtauthapi.dao.entities.User;
+import org.example.jwtauthapi.dao.repositories.UserRepository;
 import org.example.jwtauthapi.dtos.LoginUserDto;
 import org.example.jwtauthapi.dtos.RegisterUserDto;
 import org.example.jwtauthapi.dtos.responses.LoginResponse;
@@ -35,7 +35,7 @@ public class AuthenticationControllerIT {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private CustomerRepository customerRepository;
+    private UserRepository userRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -53,13 +53,13 @@ public class AuthenticationControllerIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.customer.email")
+                .andExpect(jsonPath("$.User.email")
                         .value("john.doe@test.com"))
-                .andExpect(jsonPath("$.customer.password")
+                .andExpect(jsonPath("$.User.password")
                         .doesNotExist());
 
         // Vérification DB
-        assertTrue(customerRepository
+        assertTrue(userRepository
                 .findByEmail("john.doe@test.com")
                 .isPresent());
     }
@@ -67,13 +67,13 @@ public class AuthenticationControllerIT {
     @Test
     void should_login_successfully_and_return_jwt_token() throws Exception {
         // GIVEN - utilisateur existant en DB
-        Customer customer = Customer.builder()
+        User user = User.builder()
                 .fullName("John Doe")
                 .email("john.doe@test.com")
                 .password(passwordEncoder.encode("password123"))
                 .build();
 
-        customerRepository.save(customer);
+        userRepository.save(user);
 
         LoginUserDto loginDto = new LoginUserDto();
         loginDto.setEmail("john.doe@test.com");
@@ -94,13 +94,13 @@ public class AuthenticationControllerIT {
     @Test
     void should_generate_a_valid_jwt_token() throws Exception {
         // GIVEN - utilisateur existant
-        Customer customer = Customer.builder()
+        User user = User.builder()
                 .fullName("John Doe")
                 .email("john.doe@test.com")
                 .password(passwordEncoder.encode("password123"))
                 .build();
 
-        customerRepository.save(customer);
+        userRepository.save(user);
 
         LoginUserDto loginDto = new LoginUserDto();
         loginDto.setEmail("john.doe@test.com");
